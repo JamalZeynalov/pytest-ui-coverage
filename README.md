@@ -1,6 +1,6 @@
 # pytest-ui-coverage
 
-A pytest plugin that records which page elements your Playwright tests interact with
+A pytest plugin that records which page elements your **Playwright** or **Selenium** tests interact with
 and writes a report for the [UI Tests Coverage](https://github.com/JamalZeynalov/ui-tests-coverage-extension)
 browser extension. The extension then shows a badge with the number of tests on every covered element.
 
@@ -51,6 +51,11 @@ pytest -k login --ui-coverage-append
 
 ## What gets recorded
 
+The plugin works with the library your tests already use: Playwright, Selenium or both.
+Nothing to configure.
+
+### Playwright
+
 Every time a test uses an element through Playwright's sync API:
 
 - **Actions**: `click`, `fill`, `check`, `select_option`, `hover`, `press`, `set_input_files`, ...
@@ -59,6 +64,22 @@ Every time a test uses an element through Playwright's sync API:
 - **Legacy page methods** with a selector: `page.click("#save")`, `page.fill(...)`, ...
 
 Any kind of locator works: `get_by_role`, `get_by_label`, `get_by_text`, CSS, XPath, `filter()`, `nth()`.
+
+### Selenium
+
+Every time a test uses a `WebElement`, directly or through Page Objects, Selene and other wrappers:
+
+- **Actions**: `click`, `send_keys`, `clear`, `submit`
+- **Reads**: `text`, `get_attribute`, `get_dom_attribute`, `get_property`, `is_displayed`, `is_enabled`, `is_selected`
+  (so `WebDriverWait` + `expected_conditions` checks count too)
+- **`Select`**: `select_by_visible_text`, `select_by_value`, ... are reported on the `<select>`, not the option
+- **`ActionChains`**: `click`, `double_click`, `context_click`, `drag_and_drop`, `send_keys_to_element`, ...;
+  `move_to_element` is reported as `hover`
+
+Finding an element (`find_element`) alone is not an interaction.
+
+### Locators in the report
+
 The plugin resolves the actual element in the browser and stores a short unique XPath for it, preferring
 `data-test` / `data-testid` / `id` / `name` / `aria-label` attributes, then the text, then a path from
 the closest element with an id.
@@ -89,7 +110,8 @@ For each element the report keeps the page URL, the test and the action:
 
 ## Limitations
 
-- Only Playwright's **sync** API (what pytest-playwright uses). The async API and Selenium are not recorded.
+- Playwright: only the **sync** API (what pytest-playwright uses); the async API is not recorded.
+- Selenium: `ActionChains` steps that only use offsets (no element) are not recorded.
 - Elements inside iframes and shadow DOM are skipped: the extension finds elements by XPath, which can't reach them.
 
 ## Development
@@ -101,5 +123,5 @@ python -m venv .venv
 .venv/bin/pytest
 ```
 
-The tests run a small Playwright suite against the demo pages in `tests/demo/`, with and without xdist,
+The tests run small Playwright and Selenium suites against the demo pages in `tests/demo/`, with and without xdist,
 and check the generated report.

@@ -126,8 +126,11 @@ class UiCoveragePlugin:
         terminalreporter.write_sep("-", "UI coverage")
         if self.note:
             terminalreporter.write_line(self.note, yellow=True)
-        if not self.coverage:
-            terminalreporter.write_line("No page elements were recorded (are the tests using Playwright's sync API?)")
+        if not self.recorder.libraries:
+            terminalreporter.write_line("Neither Playwright nor Selenium is installed: nothing to record.", yellow=True)
+        elif not self.coverage:
+            terminalreporter.write_line(
+                "No page elements were recorded (are the tests using Playwright's sync API or Selenium?)")
         terminalreporter.write_line(
             f"{pages} page(s), {elements} element(s), {tests} test(s) -> {self.written}"
             + (" (appended)" if self.appended else "")

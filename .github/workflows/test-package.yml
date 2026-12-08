@@ -1,4 +1,4 @@
-# Builds the wheel, installs it and runs the Playwright test suite against it.
+# Builds the wheel, installs it and runs the Playwright and Selenium test suites against it.
 name: Test package
 
 on:
@@ -26,7 +26,7 @@ jobs:
       - name: Install the wheel with test dependencies
         run: |
           python -m pip install dist/*.whl
-          python -m pip install pytest-playwright pytest-xdist allure-pytest
+          python -m pip install pytest-playwright selenium pytest-xdist allure-pytest
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
       - name: Run tests against the installed package

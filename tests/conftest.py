@@ -18,6 +18,9 @@ if "PLAYWRIGHT_BROWSERS_PATH" not in os.environ:
     else:
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(Path.home() / ".cache/ms-playwright")
 
+# The same for the drivers and browsers Selenium Manager downloads.
+os.environ.setdefault("SE_CACHE_PATH", str(Path.home() / ".cache/selenium"))
+
 
 @pytest.fixture(scope="session")
 def demo_url():
