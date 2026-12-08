@@ -28,13 +28,25 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         metavar="PATH",
         help=f"Where to write the report (default: {DEFAULT_OUTPUT}).",
     )
+    group.addoption(
+        "--ui-coverage-append",
+        action="store_true",
+        default=False,
+        help="Record UI coverage and add it to the existing report instead of replacing it. "
+             "Tests that ran again replace their old entries.",
+    )
     parser.addini("ui_coverage", type="bool", default=False, help="Always record UI coverage.")
     parser.addini("ui_coverage_output", default=DEFAULT_OUTPUT, help="Path of the UI coverage report.")
+    parser.addini("ui_coverage_append", type="bool", default=False, help="Add to the existing report.")
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    if config.getoption("ui_coverage") or config.getini("ui_coverage"):
+    if config.getoption("ui_coverage") or config.getini("ui_coverage") or _append(config):
         config.pluginmanager.register(UiCoveragePlugin(config), "ui-coverage-recorder")
+
+
+def _append(config: pytest.Config) -> bool:
+    return config.getoption("ui_coverage_append") or config.getini("ui_coverage_append")
 
 
 class UiCoveragePlugin:
@@ -45,6 +57,10 @@ class UiCoveragePlugin:
         self.is_worker = hasattr(config, "workerinput")  # pytest-xdist worker process
         self.output = self._output_path()
         self.written: Path | None = None
+        self.result = self.coverage  # what was written: with --ui-coverage-append, old and new together
+        self.appended = False
+        self.note: str | None = None
+        self.ran: set[str] = set()  # node ids of the tests that ran in this session (all xdist workers)
         self.recorder.install()
 
     def _output_path(self) -> Path:
@@ -59,6 +75,10 @@ class UiCoveragePlugin:
         finally:
             self.recorder.current_test = None
 
+    def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
+        if report.when == "setup":
+            self.ran.add(report.nodeid)
+
     # pytest-xdist: workers hand their part over to the controller, which writes one report.
     @pytest.hookimpl(optionalhook=True)
     def pytest_testnodedown(self, node, error) -> None:
@@ -70,17 +90,47 @@ class UiCoveragePlugin:
         if self.is_worker:
             self.config.workeroutput[WORKER_OUTPUT_KEY] = json.dumps(self.coverage.to_report())
             return
-        self.written = self.coverage.write(self.output)
+        if _append(self.config):
+            self.result = self._appended()
+        self.written = self.result.write(self.output)
+
+    def _appended(self) -> Coverage:
+        """The previous report without the tests that ran again, plus what this session recorded."""
+        try:
+            previous = json.loads(self.output.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return self.coverage
+        except (OSError, ValueError) as error:
+            self.note = f"Could not read the previous report ({error}), so it was replaced."
+            return self.coverage
+        result = Coverage()
+        try:
+            result.merge({
+                page_url: {
+                    xpath: [entry for entry in entries if entry.get("nodeid") not in self.ran]
+                    for xpath, entries in locators.items()
+                }
+                for page_url, locators in previous.items()
+            })
+        except (AttributeError, TypeError):
+            self.note = "The previous report is not a UI coverage report, so it was replaced."
+            return self.coverage
+        result.merge(self.coverage.to_report())
+        self.appended = True
+        return result
 
     def pytest_terminal_summary(self, terminalreporter) -> None:
         if self.is_worker or self.written is None:
             return
-        pages, elements, tests = self.coverage.stats()
+        pages, elements, tests = self.result.stats()
         terminalreporter.write_sep("-", "UI coverage")
+        if self.note:
+            terminalreporter.write_line(self.note, yellow=True)
         if not self.coverage:
             terminalreporter.write_line("No page elements were recorded (are the tests using Playwright's sync API?)")
         terminalreporter.write_line(
             f"{pages} page(s), {elements} element(s), {tests} test(s) -> {self.written}"
+            + (" (appended)" if self.appended else "")
         )
 
     def pytest_unconfigure(self, config: pytest.Config) -> None:

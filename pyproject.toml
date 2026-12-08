@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pytest-ui-coverage"
-version = "0.1.0"
+version = "0.2.0"
 description = "Record which page elements your Playwright tests interact with, for the UI Tests Coverage browser extension"
 readme = "README.md"
 license = "MIT"

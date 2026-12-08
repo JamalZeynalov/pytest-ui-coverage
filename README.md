@@ -31,8 +31,23 @@ Upload `ui-coverage.json` in the extension popup, open a covered page and click 
 |---|---|---|
 | `--ui-coverage` | `ui_coverage = true` | off |
 | `--ui-coverage-output PATH` | `ui_coverage_output = PATH` | `ui-coverage.json` |
+| `--ui-coverage-append` | `ui_coverage_append = true` | off |
 
 Parallel runs with **pytest-xdist** need nothing extra: the workers' results are merged into one file.
+
+### Local runs: append instead of replace
+
+`--ui-coverage` writes the report from scratch, so running one test leaves only that test in the file.
+For local development use `--ui-coverage-append` (it turns recording on by itself):
+
+```shell
+pytest -k login --ui-coverage-append
+```
+
+- Tests from the previous runs stay in the report.
+- A test that ran again replaces its old entries, so the report has no duplicates and forgets
+  elements the test no longer uses.
+- If the file is missing or broken, a new one is written.
 
 ## What gets recorded
 
