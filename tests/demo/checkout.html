@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TestAcademy — checkout (demo with untested elements)</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1f2937; background: #f9fafb; }
+        a { color: #4f46e5; }
+        .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+        header { background: #fff; border-bottom: 1px solid #e5e7eb; }
+        nav { display: flex; align-items: center; gap: 20px; height: 60px; }
+        .logo { font-weight: 800; font-size: 19px; margin-right: auto; text-decoration: none; color: #1f2937; }
+        nav a { text-decoration: none; color: #4b5563; }
+        h1 { margin: 28px 0 20px; font-size: 28px; }
+        .layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .card h2 { margin: 0 0 14px; font-size: 17px; }
+        .item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+        .item .name { flex: 1; }
+        .item input { width: 64px; }
+        label { display: block; font-size: 13px; color: #4b5563; margin: 10px 0 4px; }
+        input, select, textarea {
+            width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; background: #fff;
+        }
+        input[type=radio], input[type=checkbox] { width: auto; margin-right: 6px; }
+        .option { display: flex; align-items: center; padding: 6px 0; font-size: 15px; color: #1f2937; margin: 0; }
+        .row { display: flex; gap: 10px; }
+        button {
+            padding: 9px 16px; border: 1px solid #4f46e5; border-radius: 8px; background: #4f46e5; color: #fff;
+            font: 600 14px system-ui, sans-serif; cursor: pointer;
+        }
+        button.secondary { background: #fff; color: #4f46e5; }
+        button.link { border: 0; background: none; color: #dc2626; padding: 4px 6px; }
+        .pay { width: 100%; padding: 13px; font-size: 16px; margin-top: 14px; }
+        .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; margin-top: 10px; }
+        details { margin-top: 12px; }
+        summary { cursor: pointer; color: #4f46e5; }
+        footer { padding: 24px 0; color: #6b7280; font-size: 14px; }
+        footer .wrap { display: flex; gap: 20px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <nav>
+            <a class="logo" href="index.html">TestAcademy</a>
+            <a href="index.html#courses">Courses</a>
+            <a href="#help">Help</a>
+            <a href="#account" data-test="account">My account</a>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+    <h1>Checkout</h1>
+    <div class="layout">
+        <div>
+            <section class="card" id="cart">
+                <h2>Your cart</h2>
+                <div class="item">
+                    <span class="name">Python course</span>
+                    <input type="number" value="1" min="1" aria-label="Python quantity">
+                    <button class="link" data-test="remove-python">Remove</button>
+                </div>
+                <div class="item">
+                    <span class="name">Playwright course</span>
+                    <input type="number" value="1" min="1" aria-label="Playwright quantity">
+                    <button class="link" data-test="remove-playwright">Remove</button>
+                </div>
+                <div class="row" style="margin-top: 14px">
+                    <input name="promo" placeholder="Promo code">
+                    <button class="secondary" data-test="apply-promo">Apply</button>
+                </div>
+            </section>
+
+            <section class="card" id="contacts">
+                <h2>Contacts</h2>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" placeholder="you@company.com">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" placeholder="+1 555 000 0000">
+                <label for="country">Country</label>
+                <select id="country" name="country">
+                    <option>Ukraine</option>
+                    <option>Poland</option>
+                    <option>Germany</option>
+                </select>
+            </section>
+
+            <section class="card" id="payment">
+                <h2>Payment method</h2>
+                <label class="option"><input type="radio" name="method" value="card" checked> Card</label>
+                <label class="option"><input type="radio" name="method" value="paypal"> PayPal</label>
+                <label class="option"><input type="radio" name="method" value="invoice"> Invoice for a company</label>
+                <label for="notes">Order notes</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="Anything we should know?"></textarea>
+                <details>
+                    <summary>Need an invoice with VAT?</summary>
+                    <p>Choose "Invoice for a company" and enter the VAT number on the next step.</p>
+                </details>
+            </section>
+        </div>
+
+        <aside class="card">
+            <h2>Summary</h2>
+            <div class="item"><span class="name">Python course</span><span>$49</span></div>
+            <div class="item"><span class="name">Playwright course</span><span>$59</span></div>
+            <div class="total"><span>Total</span><span data-test="total">$108</span></div>
+            <label class="option" style="margin-top: 14px">
+                <input type="checkbox" name="terms"> I agree to the <a href="#terms">terms</a>
+            </label>
+            <label class="option">
+                <input type="checkbox" name="newsletter"> Send me testing tips
+            </label>
+            <button class="pay" data-test="pay">Pay $108</button>
+            <button class="secondary pay" data-test="save-for-later">Save cart for later</button>
+        </aside>
+    </div>
+</main>
+
+<footer>
+    <div class="wrap">
+        <span>© TestAcademy</span>
+        <a href="#privacy">Privacy</a>
+        <a href="#refunds">Refund policy</a>
+        <a href="#contact">Contact us</a>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pytest-ui-coverage"
+version = "0.1.0"
+description = "Record which page elements your Playwright tests interact with, for the UI Tests Coverage browser extension"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = [
+    "pytest>=7.0",
+    "playwright>=1.40",
+]
+keywords = ["pytest", "playwright", "ui", "coverage", "testing"]
+classifiers = [
+    "Framework :: Pytest",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.optional-dependencies]
+dev = ["pytest-playwright>=0.5", "pytest-xdist>=3.0", "allure-pytest>=2.13"]
+
+[project.urls]
+Homepage = "https://github.com/JamalZeynalov/pytest-ui-coverage"
+"Browser extension" = "https://github.com/JamalZeynalov/ui-coverage-plugin"
+
+[project.entry-points.pytest11]
+ui_coverage = "pytest_ui_coverage.plugin"
+
+[tool.setuptools.package-data]
+pytest_ui_coverage = ["xpath.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p pytester"
