@@ -1,7 +1,7 @@
 # pytest-ui-coverage
 
 A pytest plugin that records which page elements your Playwright tests interact with
-and writes a report for the [UI Tests Coverage](https://github.com/JamalZeynalov/ui-coverage-plugin)
+and writes a report for the [UI Tests Coverage](https://github.com/JamalZeynalov/ui-tests-coverage-extension)
 browser extension. The extension then shows a badge with the number of tests on every covered element.
 
 No changes in your tests or Page Objects: install the plugin and run pytest with one flag.
